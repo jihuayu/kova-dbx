@@ -1,0 +1,24 @@
+fn is_value(reply: Result[i64, RpcError], expected: i64) -> bool {
+    return match reply {
+        Ok(value) => value == expected,
+        Err(_) => false,
+    }
+}
+
+fn is_error(reply: Result[i64, RpcError], expected: RpcError) -> bool {
+    return match reply {
+        Ok(_) => false,
+        Err(error) => error == expected,
+    }
+}
+
+pub fn main() -> i64 {
+    let allowed = CallContext { read_allowed: true }
+    let denied = CallContext { read_allowed: false }
+    if !is_value(direct_get(allowed, 9007199254740993), 9007199254740993) { return 1 }
+    if !is_value(direct_add(allowed, 9007199254740993), 9007199254740994) { return 2 }
+    if !is_error(direct_add(allowed, 9223372036854775807), RpcError.Overflow) { return 3 }
+    if !is_error(direct_get(denied, 1), RpcError.Denied) { return 4 }
+    println("DBX-46 generated typed direct Kova PASS")
+    return 0
+}
