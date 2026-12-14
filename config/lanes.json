@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "repository": "jihuayu/kova-dbx",
+  "default_branch": "main",
+  "integration_branch": "lane/dbx-integration",
+  "automatic_dispatch": false,
+  "feature_branch_pattern": "feature/{issue_id}",
+  "lanes": [
+    {
+      "id": "dbx-contract",
+      "branch": "lane/dbx-contract",
+      "merge_target": "lane/dbx-integration"
+    },
+    {
+      "id": "dbx-core",
+      "branch": "lane/dbx-core",
+      "merge_target": "lane/dbx-integration"
+    },
+    {
+      "id": "dbx-desktop",
+      "branch": "lane/dbx-desktop",
+      "merge_target": "lane/dbx-integration"
+    },
+    {
+      "id": "dbx-web",
+      "branch": "lane/dbx-web",
+      "merge_target": "lane/dbx-integration"
+    },
+    {
+      "id": "dbx-agent",
+      "branch": "lane/dbx-agent",
+      "merge_target": "lane/dbx-integration"
+    },
+    {
+      "id": "dbx-plugin",
+      "branch": "lane/dbx-plugin",
+      "merge_target": "lane/dbx-integration"
+    }
+  ],
+  "integration_merge_target": "main",
+  "concurrency": {
+    "one_writable_worktree_per_subagent": true,
+    "serialize_shared_ref_writes": true,
+    "require_explicit_write_scope": true
+  }
+}
