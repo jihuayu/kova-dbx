@@ -17,3 +17,7 @@ PASS dlopen/dlsym/call/destroy/dlclose, bad major/size/symbol, held lease, disab
 ```
 Actual shared objects loaded and unloaded; the held-lease case intentionally does not call dlclose until release. The reference assumes well-formed trusted C pointers, synchronous calls, a single owner loop and plugin-owned allocation/destruction. No claim of isolation from malicious native code.
 Decision: partial reference evidence. Not run: Kova FFI, multithreaded drain/join/late callbacks, allocator and exception stress, Windows/macOS, crash isolation, ABI layout stability across versions. Not a published ABI.
+
+
+## Independent CI reproduction (2026-12-14)
+Tested commit `f0b2a857f75532cc25310758067bde0a40e3d086`; [run 49238495948](https://github.com/jihuayu/kova-dbx/actions/runs/49238495948), job 151479041146 succeeded. The workflow rebuilt all four shared objects and the C host with -Wall -Wextra -Werror; host reproduced the PASS marker for load/call/destroy/unload, rejected major/size/symbol, held lease, disable and stale generation. Kova FFI, actual multithreaded draining and crash isolation, cross-platform and allocator tests remain unverified.
