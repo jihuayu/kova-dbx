@@ -1,0 +1,9 @@
+package dbx_toolchain_smoke
+
+// This validates the compiler/runtime only. It does not import the UI SDK.
+pub fn main() -> i64 {
+    let value: i64 = 9007199254740993
+    if value + 1 != 9007199254740994 { return 1 }
+    println("DBX-51 Kova compiler smoke PASS")
+    return 0
+}
