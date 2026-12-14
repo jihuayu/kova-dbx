@@ -1,0 +1,30 @@
+name: DBX-49 C ABI reference
+on:
+  pull_request:
+    paths: ['research/native-abi/**', '.github/workflows/dbx-native-abi.yml']
+  push:
+    branches: ['feature/DBX-49']
+    paths: ['research/native-abi/**', '.github/workflows/dbx-native-abi.yml']
+permissions:
+  contents: read
+jobs:
+  posix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and exercise real Linux shared libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$PWD/research/native-abi/native_abi.c"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          cc -Wall -Wextra -Werror -fPIC -shared -DPLUGIN "$src" -o "$tmp/good.so"
+          cc -Wall -Wextra -Werror -fPIC -shared -DPLUGIN -DBAD_MAJOR=2 "$src" -o "$tmp/bad-major.so"
+          cc -Wall -Wextra -Werror -fPIC -shared -DPLUGIN -DBAD_SIZE=8 "$src" -o "$tmp/bad-size.so"
+          cc -Wall -Wextra -Werror -fPIC -shared -DPLUGIN -DNO_ENTRY "$src" -o "$tmp/missing.so"
+          cc -Wall -Wextra -Werror "$src" -ldl -o "$tmp/host"
+          timeout 30 "$tmp/host" "$tmp/good.so" "$tmp/bad-major.so" "$tmp/bad-size.so" "$tmp/missing.so"
