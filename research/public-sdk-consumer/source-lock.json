@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "status": "source_reference_only",
+  "compiler_artifact_digest": null,
+  "sdk_artifact_digest": null,
+  "verified_compatibility": false,
+  "sources": [
+    {
+      "repo": "kova-pl/kova",
+      "sha": "47ae7346524802dbc15630629a6846926dfe59c5",
+      "path": "compiler/build_script.kova",
+      "blob": "975f6192e1c6e6856e2794687d3ca9e9b14a7024"
+    },
+    {
+      "repo": "kova-pl/ui",
+      "sha": "8dff4ddb901011c487948b833c78860a663b50b1",
+      "path": "mod.kova",
+      "blob": "64ff3f98739bc93e7beef501f6ca385488ac7fd9",
+      "declared_kova": "0.4.5",
+      "desktop_sdk_contract": {
+        "path": "contracts/desktop-sdk-v1.json",
+        "blob": "acdb631de882df472c0ebf50a5825806fbf61de8",
+        "tested_kova": "0.5.0-breaking",
+        "compiler_revision": "c553379",
+        "host_abi": 1
+      }
+    },
+    {
+      "repo": "kova-pl/data",
+      "sha": "3b09e16f893e8a0bf833a36eb55e64bc993ba412",
+      "path": "mod.kova",
+      "blob": "2d4d301d5d1d8c7bdf9018d7000d4b6ce7566863",
+      "declared_kova": "0.4.5"
+    },
+    {
+      "repo": "kova-pl/script",
+      "sha": "55727360bf1764fdb1a4c4311e495ada52b3829a",
+      "path": "mod.kova",
+      "blob": "effc806a4b767c8e4c188bc83592376f268fb647",
+      "declared_kova": "0.4.5"
+    }
+  ],
+  "required_before_admission": [
+    "resolve UI manifest/SDK compiler revision mismatch",
+    "verify compiler binary digest and SDK artifact digest",
+    "build independent public SDK consumer",
+    "build native direct and headless targets",
+    "audit browser closure"
+  ]
+}
