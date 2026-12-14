@@ -1,0 +1,52 @@
+name: DBX-51 released compiler / UI consumer compatibility
+on:
+  pull_request:
+    paths: ['.github/workflows/dbx-sdk-consumer.yml']
+  push:
+    branches: ['feature/DBX-51']
+    paths: ['.github/workflows/dbx-sdk-consumer.yml']
+permissions:
+  contents: read
+jobs:
+  portable-installed-consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: kova-pl/ui
+          ref: 8dff4ddb901011c487948b833c78860a663b50b1
+          persist-credentials: false
+      - id: kova
+        uses: kova-pl/setup-kova@2bf334b35569735509fa4dd5aec65193d5d4ee77
+        with:
+          version: '0.4.5'
+          cache: 'false'
+      - name: Require the previously observed archive and source
+        env:
+          PROBE_DIGEST: ${{ steps.kova.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PROBE_DIGEST" = '653c414a1d4a8be86c23b54a2267e6487ed235d5445146e99efe1446e47ecb94'
+          test "$(git rev-parse HEAD)" = '8dff4ddb901011c487948b833c78860a663b50b1'
+          kova --version
+      - name: Build portable SDK through mod.kova
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 360 kova build --release -Ddesktopsdk=true -Dnative=false -Dtools=false -Dobjects=false
+          test -f kova-out/desktop-sdk/contracts/desktop-sdk-v1.json
+      - name: Run independent public consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "$(find kova-out/desktop-sdk -type l -print -quit)"
+          (cd kova-out/desktop-sdk && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          cp -a kova-out/desktop-sdk/. "$tmp/"
+          cp examples/desktop_sdk/main.kova "$tmp/main.kova"
+          cd "$tmp"
+          timeout 180 kova run main.kova | tee "$RUNNER_TEMP/dbx-sdk-consumer.log"
+          grep -F 'desktop-sdk.v1 model passed' "$RUNNER_TEMP/dbx-sdk-consumer.log"
