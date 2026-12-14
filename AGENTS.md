@@ -10,3 +10,7 @@ This repository is a research-stage Kova application. Humans, independent agents
 - Product code uses Kova and mod.kova / kova build. The toolchain baseline and independently consumable SDK must be demonstrated before a product build can be declared supported.
 - Never commit secrets, connection strings, private database contents, or private issue exports.
 - See docs/WORKFLOW.md and config/workflow.json. The rules are independent of any particular agent scheduler.
+
+## Task progression skill
+
+Use [.agents/skills/dbx-task-progress/SKILL.md](.agents/skills/dbx-task-progress/SKILL.md) when continuing an issue or lane, planning a wave, coordinating subagents, resuming interrupted work or reviewing delivery. Load it explicitly if your executor does not discover repository skills. It is a workflow guide, not authorization or an automatic dispatcher.
