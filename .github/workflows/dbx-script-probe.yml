@@ -1,0 +1,49 @@
+name: DBX-50 script baseline
+on:
+  pull_request:
+    paths: ['research/script-profile/**', '.github/workflows/dbx-script-probe.yml']
+  push:
+    branches: ['feature/DBX-50']
+    paths: ['research/script-profile/**', '.github/workflows/dbx-script-probe.yml']
+permissions:
+  contents: read
+jobs:
+  host-ledger-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: timeout 30 node research/script-profile/reference.mjs
+  upstream-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: kova-pl/script
+          ref: 55727360bf1764fdb1a4c4311e495ada52b3829a
+          persist-credentials: false
+      - id: kova
+        uses: kova-pl/setup-kova@2bf334b35569735509fa4dd5aec65193d5d4ee77
+        with:
+          version: '0.4.5'
+          cache: 'false'
+      - name: Require observed compiler archive
+        env:
+          PROBE_DIGEST: ${{ steps.kova.outputs.digest }}
+        run: test "$PROBE_DIGEST" = '653c414a1d4a8be86c23b54a2267e6487ed235d5445146e99efe1446e47ecb94'
+      - name: Run pinned real runtime security stress suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '55727360bf1764fdb1a4c4311e495ada52b3829a'
+          timeout 300 kova run tests/fixtures/x_script_security_stress.kova | tee "$RUNNER_TEMP/script-stress.log"
+          grep -Fx 'x.script security stress PASS' "$RUNNER_TEMP/script-stress.log"
+      - name: Run hot-reload host example
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 180 kova run examples/rule_engine_host/main.kova | tee "$RUNNER_TEMP/rule-engine.log"
+          grep -Fx 'rule_engine_host PASS' "$RUNNER_TEMP/rule-engine.log"
