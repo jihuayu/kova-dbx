@@ -1,0 +1,49 @@
+name: DBX-47 data baseline
+on:
+  pull_request:
+    paths: ['research/data-profile/**', '.github/workflows/dbx-data-probe.yml']
+  push:
+    branches: ['feature/DBX-47']
+    paths: ['research/data-profile/**', '.github/workflows/dbx-data-probe.yml']
+permissions:
+  contents: read
+jobs:
+  sqlite-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: timeout 120 python3 research/data-profile/sqlite_reference.py
+  sqlite-upstream-tck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: kova-pl/data
+          ref: 3b09e16f893e8a0bf833a36eb55e64bc993ba412
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python3 -m pip install 'PyYAML==6.0.3'
+      - id: kova
+        uses: kova-pl/setup-kova@2bf334b35569735509fa4dd5aec65193d5d4ee77
+        with:
+          version: '0.4.5'
+          cache: 'false'
+      - name: Require observed compiler archive
+        env:
+          PROBE_DIGEST: ${{ steps.kova.outputs.digest }}
+        run: test "$PROBE_DIGEST" = '653c414a1d4a8be86c23b54a2267e6487ed235d5445146e99efe1446e47ecb94'
+      - name: Run pinned upstream SQLite TCK with Go differential oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '3b09e16f893e8a0bf833a36eb55e64bc993ba412'
+          export KOVA_BIN="$(command -v kova)"
+          cd tck
+          ./bin/tck validate
+          timeout 420 ./bin/tck run --scenario sqlite.memory_crud_and_sentinel.01 --runner both
