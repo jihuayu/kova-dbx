@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "service": "probe",
+  "methods": [
+    {
+      "id": 1,
+      "name": "add",
+      "input": "i64",
+      "output": "i64",
+      "effect": "pure",
+      "permission": "read",
+      "errors": [
+        "Denied",
+        "Overflow"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "get",
+      "input": "i64",
+      "output": "i64",
+      "effect": "pure",
+      "permission": "read",
+      "errors": [
+        "Denied"
+      ]
+    }
+  ]
+}

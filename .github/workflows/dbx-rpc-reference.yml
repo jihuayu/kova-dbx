@@ -1,0 +1,36 @@
+name: DBX-46 generated direct and reference RPC
+on:
+  pull_request:
+    paths: ['research/rpc-binding/**', '.github/workflows/dbx-rpc-reference.yml']
+  push:
+    branches: ['feature/DBX-46']
+    paths: ['research/rpc-binding/**', '.github/workflows/dbx-rpc-reference.yml']
+permissions:
+  contents: read
+jobs:
+  typed-direct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: kova
+        uses: kova-pl/setup-kova@2bf334b35569735509fa4dd5aec65193d5d4ee77
+        with:
+          version: '0.4.5'
+          cache: 'false'
+      - name: Pin compiler archive and generate fixture
+        env:
+          PROBE_DIGEST: ${{ steps.kova.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PROBE_DIGEST" = '653c414a1d4a8be86c23b54a2267e6487ed235d5445146e99efe1446e47ecb94'
+          node research/rpc-binding/generate_direct.mjs "$RUNNER_TEMP/direct.kova"
+          node research/rpc-binding/generate_direct.mjs "$RUNNER_TEMP/direct-copy.kova"
+          cmp "$RUNNER_TEMP/direct.kova" "$RUNNER_TEMP/direct-copy.kova"
+          timeout 120 kova run "$RUNNER_TEMP/direct.kova" | tee "$RUNNER_TEMP/direct.log"
+          grep -Fx 'DBX-46 generated typed direct Kova PASS' "$RUNNER_TEMP/direct.log"
+      - name: Run independent Node HTTP reference
+        run: timeout 45 node research/rpc-binding/reference.mjs
