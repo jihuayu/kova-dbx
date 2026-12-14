@@ -1,0 +1,54 @@
+name: DBX-51 toolchain probe
+on:
+  pull_request:
+    paths:
+      - 'research/public-sdk-consumer/**'
+      - '.github/workflows/dbx-toolchain-probe.yml'
+  push:
+    branches: ['feature/DBX-51']
+    paths:
+      - 'research/public-sdk-consumer/**'
+      - '.github/workflows/dbx-toolchain-probe.yml'
+permissions:
+  contents: read
+jobs:
+  released-compiler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install exact released baseline (not the UI contract revision)
+        id: kova
+        uses: kova-pl/setup-kova@2bf334b35569735509fa4dd5aec65193d5d4ee77
+        with:
+          version: '0.4.5'
+          cache: 'false'
+      - name: Record archive, binary and installed layout
+        env:
+          PROBE_VERSION: ${{ steps.kova.outputs.version }}
+          PROBE_DIGEST: ${{ steps.kova.outputs.digest }}
+          PROBE_TARGET: ${{ steps.kova.outputs.target }}
+          PROBE_KOVA_PATH: ${{ steps.kova.outputs.kova-path }}
+          PROBE_SDK_DIR: ${{ steps.kova.outputs.sdk-dir }}
+        run: python3 research/public-sdk-consumer/verify_artifact.py
+      - name: Run exact integer compiler smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 120 kova run research/public-sdk-consumer/smoke.kova | tee "$RUNNER_TEMP/dbx-51-smoke.log"
+          grep -Fx 'DBX-51 Kova compiler smoke PASS' "$RUNNER_TEMP/dbx-51-smoke.log"
+  ui-source-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: kova-pl/ui
+          ref: 8dff4ddb901011c487948b833c78860a663b50b1
+          persist-credentials: false
+      - name: Audit public export contract at pinned UI revision
+        run: |
+          test "$(git rev-parse HEAD)" = '8dff4ddb901011c487948b833c78860a663b50b1'
+          python3 scripts/test_desktop_sdk.py
