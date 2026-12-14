@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "status_authority": "issue_tracker",
+  "execution_authority": "current_executor",
+  "automatic_dispatch": false,
+  "legacy_started_state": "In Progress",
+  "initial": "Ready",
+  "profiles": {
+    "fast": [
+      "Ready",
+      "Implementation",
+      "Verification",
+      "In Review"
+    ],
+    "standard": [
+      "Ready",
+      "Design",
+      "Implementation",
+      "Verification",
+      "In Review"
+    ],
+    "full": [
+      "Ready",
+      "Research",
+      "Design",
+      "Modeling",
+      "Implementation",
+      "Verification",
+      "In Review"
+    ]
+  },
+  "delivery": {
+    "lane": [
+      "In Review",
+      "In Lane",
+      "Done"
+    ],
+    "direct": [
+      "In Review",
+      "Done"
+    ],
+    "research_only": "declared deliverable and independent acceptance"
+  },
+  "rollback": {
+    "Verification": [
+      "Implementation",
+      "Modeling",
+      "Design",
+      "Research"
+    ],
+    "Implementation": [
+      "Modeling",
+      "Design",
+      "Research"
+    ],
+    "Modeling": [
+      "Design",
+      "Research"
+    ],
+    "Design": [
+      "Research"
+    ]
+  },
+  "interruption": {
+    "blocked": "Needs Human",
+    "resume": "Resume",
+    "requires_previous_stage": true
+  },
+  "required_evidence": {
+    "Research": [
+      "research_receipt"
+    ],
+    "Design": [
+      "accepted_design"
+    ],
+    "Modeling": [
+      "skeleton_revision",
+      "contract_revision",
+      "independent_oracle",
+      "write_scope"
+    ],
+    "Implementation": [
+      "candidate_commit",
+      "scope_check"
+    ],
+    "Verification": [
+      "verification_receipt"
+    ],
+    "In Review": [
+      "independent_review"
+    ],
+    "In Lane": [
+      "landing_receipt"
+    ],
+    "Done": [
+      "delivery_receipt"
+    ]
+  },
+  "dependency_gates": [
+    "contract-ready",
+    "implementation-ready",
+    "lane-ready",
+    "release-ready"
+  ]
+}
