@@ -1,0 +1,12 @@
+package dbx_rpc_probe
+
+pub struct CallContext { read_allowed: bool, }
+pub enum RpcError { Denied, Overflow, }
+
+fn core_get(value: i64) -> Result[i64, RpcError] {
+    return Ok(value)
+}
+fn core_add(value: i64) -> Result[i64, RpcError] {
+    if value == 9223372036854775807 { return Err(RpcError.Overflow) }
+    return Ok(value + 1)
+}
