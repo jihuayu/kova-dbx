@@ -1,0 +1,15 @@
+name: Pilot policy checks
+on:
+  pull_request:
+  push:
+    branches: [main, 'lane/**', 'feature/**']
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tools/workflow-policy.test.mjs
